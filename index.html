@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hà Nội hai đứa</title>
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-title" content="Hà Nội"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin"><meta name="apple-mobile-web-app-title" content="Hà Nội"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <meta name="theme-color" content="#0d2a22"><meta name="darkreader-lock">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
@@ -63,6 +63,9 @@ nav a{display:grid;justify-items:center;gap:3px;padding:9px 0 8px;font-size:13px
 #todo :checked+span{opacity:.55;text-decoration:line-through}
 #info{display:grid;margin-top:24px}#info a{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:52px;padding:10px 0;border-top:1px solid var(--line);text-decoration:none}
 details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;min-height:32px;color:var(--mut)}details p{font-size:13px;margin-top:8px;overflow-wrap:anywhere;color:var(--mut)}
+.pc{display:block;width:100%;height:100%}.gm{position:absolute;left:0;bottom:0;padding:14px 10px 6px;font:400 12px/1.2 Roboto,sans-serif;color:#fff;background:linear-gradient(#0000,#000b);right:0;text-align:left;white-space:nowrap}.m .gm{bottom:auto;top:0;padding:6px 8px 14px;background:linear-gradient(#000b,#0000)}
+.by{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:14px;color:var(--mut)}.by img{width:28px;height:28px;border-radius:50%}.by a,.by button{min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:underline;color:inherit}.by .gt{font:400 14px Roboto,sans-serif;color:#fff;white-space:nowrap}
+#gk{margin:24px 0}#gk[hidden]{display:none}#gk input{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--up);color:inherit;padding:0 14px;font-size:16px;margin:10px 0}#gk div{display:flex;flex-wrap:wrap;gap:10px}
 @media(min-width:700px){dialog{margin:auto;border-radius:24px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.chips{grid-template-columns:repeat(8,minmax(0,1fr))}.cols{gap:20px}.cols ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -77,7 +80,7 @@ details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer
  <ul class="grid" id="list"></ul><p id="none" class="mut" hidden></p>
 </div></section>
 <section id="v-like" hidden><div class="in"><div class="top"><h1>Đã thích</h1><button class="btn" id="draw"><svg class="i" aria-hidden="true"><use href="#die"/></svg>Bốc thăm</button></div><p class="sync" role="status" hidden></p><div class="cols" id="cols"></div></div></section>
-<section id="v-prep" hidden><div class="in"><div class="top"><h1>Chuẩn bị</h1></div><div id="todo"></div><div id="info"></div><details><summary>Nguồn ảnh</summary><p>Ảnh có giấy phép mở, đã thu nhỏ và cắt khung. Ảnh ghi “minh hoạ” không chụp tại quán. Giờ và giá: Google Maps, 31/12/2026.</p><p id="cred"></p></details></div></section>
+<section id="v-prep" hidden><div class="in"><div class="top"><h1>Chuẩn bị</h1></div><div id="todo"></div><div id="info"></div><form id="gk" hidden><label for="gkey"><b>Ảnh thật từ Google Maps</b></label><input id="gkey" name="gkey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán Google Maps key"><div><button class="btn" type="submit">Lưu</button><button class="btn alt" type="button" id="glink" hidden>Chép link cho em</button></div><p class="mut" id="gst" role="status"></p></form><details><summary>Nguồn ảnh</summary><p>Ảnh có giấy phép mở, đã thu nhỏ và cắt khung. Ảnh ghi “minh hoạ” không chụp tại quán. Giờ và giá: Google Maps, 31/12/2026.</p><p id="cred"></p></details></div></section>
 </main>
 <nav aria-label="Màn hình"><div><a id="n-pick" href="#chon"><svg class="i" aria-hidden="true"><use href="#sea"/></svg>Chọn chỗ</a><a id="n-like" href="#thich"><svg class="i" aria-hidden="true"><use href="#hrt"/></svg><span id="cnt"></span></a><a id="n-prep" href="#chuan-bi"><svg class="i" aria-hidden="true"><use href="#chk"/></svg><span id="left"></span></a></div></nav>
 <div id="toast" role="status" hidden><span></span><button id="undo">Hoàn tác</button></div>
@@ -105,7 +108,26 @@ const openAt=(p,i,m)=>{const h=p.h[i],y=p.h[i-1];if(h=='24')return true;if(y&&y!
 const shut=p=>p.h[day]=='x',ht=h=>h=='x'?'Đóng cửa':h=='24'?'Mở cả ngày':h.replace(/–/g,'\u2060–\u2060')||'Chưa rõ giờ';
 const isNow=()=>day==today(),dot=p=>{const o=isNow()?openAt(p,day,vn().m):p.h[day]?!shut(p):null;return o==null?'':`<i class="dot${o?'':' no'}" role="img" aria-label="${o?(isNow()?'Đang mở':'Mở'):(isNow()?'Đang đóng':'Đóng')}"></i>`};
 const clean=o=>({anh:!!o?.anh,em:!!o?.em}),v=id=>clean(V[id]),liked=id=>v(id).anh||v(id).em,other=()=>me=='anh'?'em':'anh';
-const pic=p=>F[p.id]?`<img src="${X.site?e(F[p.id]):'/_blob/'+e(F[p.id])}" alt="" loading="lazy">`:p.i?`<img src="img/${p.i}.jpg" alt="" loading="lazy">`:`<span class="ph">${ic(p.g)}</span>`;
+// ảnh Google: chỉ giữ trong bộ nhớ khi trang đang mở, không lưu lại; mỗi máy tối đa GMAX ảnh một tháng để nằm trong mức miễn phí
+const GMAX=450,GP={},gmon=()=>vn().y+'-'+vn().d.split('/')[1],gused=()=>{const u=load('gused',{});return u.m==gmon()?u.n:0};
+let gkey='',gerr='',glib=null;
+const gph=p=>{const g=GP[p.id];return X.site&&!F[p.id]&&g?.u?g:null},gauto=p=>X.site&&gkey&&!gerr&&!F[p.id]&&p.m&&!p.o&&!GP[p.id];
+const gload=()=>glib||=new Promise((ok,no)=>{window.gm_authFailure=()=>{gerr='Google không nhận key này. Kiểm tra lại key, trang được phép và hai API.';for(const k in GP)delete GP[k];gstat();draw()};
+ window.gmReady=()=>google.maps.importLibrary('places').then(ok,no);const s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(gkey)+'&v=weekly&loading=async&language=vi&region=VN&callback=gmReady';s.onerror=()=>{glib=null;no()};document.head.append(s)});
+function gset(g,i){const n=gused();if(n>=GMAX){gstat();return false}save('gused',{m:gmon(),n:n+1});g.n=i;g.u=g.l[i].getURI({maxWidth:640,maxHeight:640});gstat();return true}
+async function gget(p,show=true){let g=GP[p.id];if(g?.w)return g.w;if(!g){g=GP[p.id]={l:[],n:0,u:''};
+  g.w=(async()=>{try{if(gused()>=GMAX)return;const{Place}=await gload(),q=new Place({id:p.m});await q.fetchFields({fields:['photos']});if(gerr)return;g.l=q.photos||[]}catch{delete GP[p.id]}finally{g.w=null}})();await g.w}
+ if(show&&g.l.length&&!g.u&&!gerr&&gset(g,0))gshow(p)}
+function gshow(p){if(cur==p.id&&$('sh').open&&!$('sh').contains(document.activeElement?.closest('.acts,.sm')))sheet(p,!!$('redraw'));for(const x of document.querySelectorAll(`main [data-pic="${p.id}"]`))x.outerHTML=pic(p)}
+const geye='IntersectionObserver'in window?new IntersectionObserver(a=>{for(const x of a)if(x.isIntersecting){geye.unobserve(x.target);const p=by[x.target.dataset.pic];if(p&&gauto(p))gget(p)}},{rootMargin:'80px'}):null;
+const watch=()=>{if(X.site&&gkey&&!gerr)for(const x of document.querySelectorAll('main [data-pic]'))if(gauto(by[x.dataset.pic]))geye?.observe(x)};
+function gstat(){if(!X.site)return;$('gk').hidden=false;$('glink').hidden=!gkey;$('gst').textContent=gerr||(!gkey?'Chưa có key nên đang dùng ảnh minh hoạ.':gused()>=GMAX?'Máy này đã tải đủ ảnh của tháng, quay lại dùng ảnh minh hoạ.':`Đang bật. Máy này đã tải ${gused()}/${GMAX} ảnh trong tháng.`)}
+document.addEventListener('error',ev=>{const i=ev.target;if(i.dataset?.gi){const p=by[i.dataset.gi];if(GP[p.id]){GP[p.id].u='';GP[p.id].l=[]}for(const x of document.querySelectorAll(`[data-pic="${p.id}"]`))x.outerHTML=pic(p)}},true);
+const pic=p=>`<span class="pc" data-pic="${p.id}">${gph(p)?`<img src="${e(gph(p).u)}" data-gi="${p.id}" alt=""><span class="gm" translate="no">Google Maps</span>`:pic0(p)}</span>`;
+const gby=p=>{const g=gph(p),h=g&&g.l[g.n],a=h?.authorAttributions?.[0],u=x=>/^(https:)?\/\//.test(x||'')?e(x):'';
+ return X.site&&gkey&&!gerr&&p.m&&!F[p.id]?`<div class="by">${h?`<span class="gt" translate="no">Google Maps</span>${a?`<a href="${u(a.uri)}">${u(a.photoURI)?`<img src="${u(a.photoURI)}" alt="">`:''}${e(a.displayName)}</a>`:''}${u(h.googleMapsURI)?`<a href="${u(h.googleMapsURI)}">Xem ảnh gốc</a>`:''}`:''}${!h||g.l.length>1?`<button data-n="${p.id}">${h?`Ảnh khác (${g.n+1}/${g.l.length})`:'Xem ảnh Google'}</button>`:''}</div>`:''};
+async function gnext(p){let g=GP[p.id];if(g?.u){if(!gset(g,(g.n+1)%g.l.length)){$('up').hidden=false;$('up').textContent='Đã tải đủ ảnh Google của tháng này.';return}}else await gget(p);g=GP[p.id];if(cur!=p.id||!$('sh').open)return;const y=$('sh').scrollTop;sheet(p,!!$('redraw'));$('sh').scrollTop=y;if(!g?.u){$('up').hidden=false;$('up').textContent=gused()>=GMAX?'Đã tải đủ ảnh Google của tháng này.':'Chỗ này chưa có ảnh trên Google.'}else document.querySelector(`[data-n="${p.id}"]`)?.focus();draw()}
+const pic0=p=>F[p.id]?`<img src="${X.site?e(F[p.id]):'/_blob/'+e(F[p.id])}" alt="" loading="lazy">`:p.i?`<img src="img/${p.i}.jpg" alt="" loading="lazy">`:`<span class="ph">${ic(p.g)}</span>`;
 const nrm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
 const hits=()=>{const q=nrm($('q').value.trim());return X.places.filter(p=>!liked(p.id)&&(q?nrm([p.n,p.a,p.k,p.r,p.t,G[p.g]].join(' ')).includes(q):p.g==chip))};
 const near=(a,b)=>shut(a)-shut(b)||km(a)-km(b);
@@ -115,9 +137,9 @@ function picks(){const n=today(),o=Object.entries(HERE).map(([k,x])=>[k,x[0]]);i
  $('day').innerHTML=DAYS.map((d,i)=>i==0&&n!=0||i<n?'':`<option value="${i}" ${i==day?'selected':''}>${i==n?'Hôm nay':DN[i]} ${d}</option>`).join('')}
 function list(){const h=hits().sort(near);
  $('list').innerHTML=h.map(p=>`<li><button class="t${shut(p)?' off':''}" data-p="${p.id}"><span>${pic(p)}${shut(p)?'<b class="bad">Đóng cửa</b>':''}</span><h3>${e(p.n)}</h3>${shut(p)?'':`<small>${dot(p)+ht(p.h[day])}</small>`}<small>${e([p.p.split(',')[0]||p.k,kt(p)].join(' · '))}</small></button><button class="h" data-h="${p.id}" aria-label="Thích ${e(p.n)}"><svg aria-hidden="true"><use href="#hrt"/></svg></button></li>`).join('');
- $('none').hidden=!!h.length;$('none').textContent=$('q').value.trim()?'Không thấy, hoặc chỗ đó đã nằm trong Đã thích.':'Hết rồi, tất cả đã nằm trong Đã thích.'}
+ $('none').hidden=!!h.length;$('none').textContent=$('q').value.trim()?'Không thấy, hoặc chỗ đó đã nằm trong Đã thích.':'Hết rồi, tất cả đã nằm trong Đã thích.';watch()}
 function cols(){const all=X.places.filter(p=>liked(p.id)),both=p=>v(p.id).anh&&v(p.id).em;
- $('cols').innerHTML=COL.map(([l,c,f])=>{const a=all.filter(p=>f(p.g)).sort((x,y)=>both(y)-both(x)||near(x,y));return `<section><h3>${l}<span>${a.length||''}</span></h3><ul>${a.map(p=>`<li><button class="m${shut(p)?' off':''}" data-p="${p.id}"><span>${pic(p)}<i>${both(p)?'Cả hai':v(p.id).anh?'Anh':'Em'}</i></span><b>${e(p.n)}</b><small>${shut(p)?'Đóng cửa':dot(p)+kt(p)}</small></button></li>`).join('')||`<li><a class="emp" href="#chon${sfx()}" data-g="${c}">Chọn thêm</a></li>`}</ul></section>`}).join('')}
+ $('cols').innerHTML=COL.map(([l,c,f])=>{const a=all.filter(p=>f(p.g)).sort((x,y)=>both(y)-both(x)||near(x,y));return `<section><h3>${l}<span>${a.length||''}</span></h3><ul>${a.map(p=>`<li><button class="m${shut(p)?' off':''}" data-p="${p.id}"><span>${pic(p)}<i>${both(p)?'Cả hai':v(p.id).anh?'Anh':'Em'}</i></span><b>${e(p.n)}</b><small>${shut(p)?'Đóng cửa':dot(p)+kt(p)}</small></button></li>`).join('')||`<li><a class="emp" href="#chon${sfx()}" data-g="${c}">Chọn thêm</a></li>`}</ul></section>`}).join('');watch()}
 function count(){const n=X.places.filter(p=>liked(p.id)).length;$('cnt').textContent='Đã thích'+(n?` (${n})`:'')}
 function draw(){count();if(view=='pick')list();if(view=='like')cols()}
 const f=(i,t)=>t?`<div class="f">${ic(i)}<div>${t}</div></div>`:'';
@@ -125,20 +147,23 @@ const likeTxt=id=>v(id)[me]?'Bỏ thích':v(id)[other()]?Name[other()]+' thích,
 function hours(p){const w=p.h.slice(1);if(!w.some(Boolean))return 'Google chưa ghi giờ';const n=isNow()?openAt(p,day,vn().m):null,st=n==null?'':`<b>${n?'Đang mở':'Đang đóng'}</b>`;
  const same=new Set(w).size==1;return st+(same?`<div>${ht(w[0])}, cả 5 ngày</div>`:`<div class="wk">${w.map((h,i)=>`<span class="${i+1==day?'now':''}">${DN[i+1]} ${DAYS[i+1]}</span><span class="${i+1==day?'now':''}">${ht(h)}</span>`).join('')}</div>`)}
 function sheet(p,again){cur=p.id;const s=X.src[p.s],q=encodeURIComponent(p.q),ow=F[p.id];
- $('sh').innerHTML=`<figure>${pic(p)}${!ow&&p.i&&!p.o?'<figcaption>Ảnh minh hoạ</figcaption>':''}<button class="x" data-x="1" aria-label="Đóng">${ic('cls')}</button></figure><div class="b"><div><h2 id="sn" style="font-size:26px">${e(p.n)}</h2><p class="mut">${e(p.k)}${p.z?` · ${String(p.z).replace('.',',')} sao Google`:''}</p></div>
+ $('sh').innerHTML=`<figure>${pic(p)}${!ow&&p.i&&!p.o&&!gph(p)?'<figcaption>Ảnh minh hoạ</figcaption>':''}<button class="x" data-x="1" aria-label="Đóng">${ic('cls')}</button></figure><div class="b">${gby(p)}<div><h2 id="sn" style="font-size:26px">${e(p.n)}</h2><p class="mut">${e(p.k)}${p.z?` · ${String(p.z).replace('.',',')} sao Google`:''}</p></div>
  ${f('clk',hours(p))}${f('tag',e(p.p)||(p.g=='an'||p.g=='cf'?'Chưa rõ giá':''))}${f('pin',`${e(p.a)}, cách ${kt(p)}`)}${f('tip',e(p.t))}
  <div class="acts"><button class="btn like" data-l="${p.id}" aria-pressed="${v(p.id)[me]}">${ic('hrt')}<span>${likeTxt(p.id)}</span></button><a class="btn alt" href="https://www.google.com/maps/search/?api=1&query=${q}${p.m?'&query_place_id='+p.m:''}">${ic('cam')}Ảnh thật</a><a class="btn alt" href="https://www.google.com/maps/dir/?api=1&destination=${q}${p.m?'&destination_place_id='+p.m:''}">${ic('pin')}Chỉ đường</a>${again?`<button class="btn alt" id="redraw" style="grid-column:1/-1">${ic('die')}Bốc lại</button>`:''}</div>
  <div class="sm"><button data-o="${p.id}">Mình đang ở đây</button>${(as&&db)||X.site?`<label>${ow?'Đổi ảnh':'Thêm ảnh của mình'}<input type="file" accept="image/*" data-f="${p.id}"></label>`:''}${s?.[1]?`<a href="${e(s[1])}">${e(s[0].split(':')[0])}</a>`:''}</div><p class="mut" id="up" role="status" hidden></p></div>`;
- if(!$('sh').open)$('sh').showModal();$('sh').scrollTop=0}
+ if(!$('sh').open)$('sh').showModal();$('sh').scrollTop=0;if(gauto(p))gget(p)}
 function pick(){let h=X.places.filter(p=>liked(p.id)&&!shut(p));if(!h.length)return toast('Thả tim vài chỗ trước đã.');const n=isNow()?h.filter(p=>openAt(p,day,vn().m)!==false):h;if(n.length)h=n;if(h.length>1)h=h.filter(p=>p.id!=last);const p=h[Math.random()*h.length|0];last=p.id;sheet(p,1)}
 let tt=0,und='';function toast(t,id){const b=$('toast');b.firstElementChild.textContent=t;$('undo').hidden=!id;und=id||'';b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,4500)}
 function who(){for(const w of['anh','em'])$('me-'+w).setAttribute('aria-pressed',me==w)}
 function left(){const n=X.todo.filter((_,i)=>!done[i]).length;$('left').textContent='Chuẩn bị'+(n?` (${n})`:'')}
 const say=t=>document.querySelectorAll('.sync').forEach(x=>{x.hidden=!t;x.textContent=t});
 let K='';const sfx=()=>K?'~'+K:'';
-function route(){const [h,k,w]=location.hash.slice(1).split('~');
+function gnew(k){if(k!=gkey&&glib){save('gkey',k);location.reload();return}gkey=k;gerr='';save('gkey',k);gstat()}
+$('gk').addEventListener('submit',ev=>{ev.preventDefault();const k=$('gkey').value.trim();if(!/^[\w.-]{30,90}$/.test(k))return $('gst').textContent='Key này chưa đúng, thường bắt đầu bằng AIza.';$('gkey').value='';gnew(k);draw()});
+function route(){const [h,k,w,g]=location.hash.slice(1).split('~');
  if(X.site){if(/^[0-9a-f-]{36}$/.test(k||''))save('key',K=k);else K=load('key','');if(Name[w]&&load('me',0)===0){me=w;save('me',me);who()}
-  if(K&&(k!=K||w))history.replaceState(null,'','#'+(h||'chon')+sfx());for(const[a,b]of[['pick','chon'],['like','thich'],['prep','chuan-bi']])$('n-'+a).href='#'+b+sfx()}
+  if(/^[\w.-]{30,90}$/.test(g||''))gnew(g);
+  if((K&&(k!=K||w))||g)history.replaceState(null,'','#'+(h||'chon')+sfx());for(const[a,b]of[['pick','chon'],['like','thich'],['prep','chuan-bi']])$('n-'+a).href='#'+b+sfx()}
  if($('sh').open)$('sh').close();$('toast').hidden=true;view=h=='thich'?'like':h=='chuan-bi'?'prep':'pick';
  for(const k of['pick','like','prep']){$('v-'+k).hidden=k!=view;k==view?$('n-'+k).setAttribute('aria-current','page'):$('n-'+k).removeAttribute('aria-current')}draw()}
 const busy={},again={},pend=new Set();
@@ -165,6 +190,8 @@ document.addEventListener('click',ev=>{if(ev.target==$('sh'))return $('sh').clos
  if(s.h)put(s.h,true);else if(s.l)put(s.l,!v(s.l)[me]);else if(s.p)sheet(by[s.p]);
  else if(s.o){from=s.o;save('from',from);picks();draw();sheet(by[s.o])}
  else if(s.c){chip=s.c;save('chip',chip);$('q').value='';chips();list();document.querySelector(`[data-c="${s.c}"]`).focus({preventScroll:true})}
+ else if(s.n)gnext(by[s.n]);
+ else if(t.id=='glink'){const l=location.origin+location.pathname+'#chon~'+K+'~em~'+gkey;navigator.clipboard.writeText(l).then(()=>$('gst').textContent='Đã chép link. Gửi riêng cho em nhé.',()=>$('gst').textContent=l)}
  else if(s.x)$('sh').close();else if(t.id=='undo')put(und,false);
  else if(t.id=='draw'||t.id=='redraw')pick();
  else if(t.id=='me-anh'||t.id=='me-em'){me=t.id.slice(3);save('me',me);who()}});
@@ -177,6 +204,7 @@ $('cred').innerHTML=X.credit.map(c=>`<a href="${e(c[3])}">${e(c[0])}</a>, ${e(c[
 // vị trí điện thoại: chạy khi trang được phép, nếu không thì chọn điểm xuất phát bằng tay
 if(from=='gps')from='home';
 navigator.geolocation?.getCurrentPosition(p=>{const n=!gps;gps=[p.coords.latitude,p.coords.longitude];if(n)from='gps';picks();draw()},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+if(X.site){gkey=load('gkey','');gstat()}
 who();left();picks();chips();route();addEventListener('hashchange',()=>{route();scrollTo(0,0)});setInterval(()=>{if(isNow()&&!$('sh').open)draw()},3e5);
 if(X.site){F=load('photos',{});draw();pull();setInterval(pull,15000);document.addEventListener('visibilitychange',pull)}
 (async()=>{db=await window.claude?.use?.('db')||null;if(!db)return;
